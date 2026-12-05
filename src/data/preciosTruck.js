@@ -49,7 +49,6 @@ export const SIZES_TRUCK = {
 export const PRECIOS_TRUCK = {
     // En el truck hay menos perlas: la porción extra sale más.
     'bubble-tea': { extras: [{ id: 'perlas', label: 'Perlas extra', emoji: '🧋', price: 1500, insumo: 'perlas', max: 3 }] },
-    // En el truck: 1 bocha $3.000, 2 bochas $4.000. No hay de 3.
     // 1 a $1.500; 6 a $8.000 (en el local, 6 a $8.500).
     medialunas: {
         products: [
@@ -57,7 +56,12 @@ export const PRECIOS_TRUCK = {
             { id: 'jyq', label: 'Medialuna de Jamón y Queso', pricePerUnit: 2000 },
         ],
     },
-    helados: { sizes: [{ id: '1', label: '1 bocha', price: 3000 }, { id: '2', label: '2 bochas', price: 4000 }] },
+    // En el truck: 1 bocha $3.000, 2 bochas $4.000, 3 bochas $5.000. Sólo vasito
+    // ecológico (con chicos chiquitos el de barquillo hace mucho enchastre).
+    helados: {
+        sizes: [{ id: '1', label: '1 bocha', price: 3000 }, { id: '2', label: '2 bochas', price: 4000 }, { id: '3', label: '3 bochas', price: 5000 }],
+        cupTypes: [{ id: 'papel', label: 'Vasito Ecológico', description: 'De papel reciclable' }],
+    },
 };
 
 /** Pisa en el lugar los precios del menú con los del truck. */

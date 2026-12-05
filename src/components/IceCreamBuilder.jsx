@@ -23,10 +23,12 @@ function IceCreamBuilder({ category }) {
     const maxFlavors = selectedSize ? parseInt(selectedSize.id) : 0;
     const is3Bochas = selectedSize?.id === '3';
 
-    // Si son 3 bochas, vasito ecológico automático (variable derivada, sin setState)
-    const effectiveCup = is3Bochas
-        ? category.cupTypes.find((c) => c.id === 'papel') || selectedCup
-        : selectedCup;
+    // El vasito no se elige si son 3 bochas (va el ecológico) o si hay un solo
+    // tipo de vasito (en el food truck sólo hay ecológico: ver preciosTruck.js).
+    const vasitoFijo = is3Bochas
+        ? category.cupTypes.find((c) => c.id === 'papel') || null
+        : category.cupTypes.length === 1 ? category.cupTypes[0] : null;
+    const effectiveCup = vasitoFijo || selectedCup;
 
     useEffect(() => {
         if (isEditing && editingItem.config) {
@@ -152,7 +154,7 @@ function IceCreamBuilder({ category }) {
         return true;
     };
 
-    const effectiveSteps = is3Bochas ? 3 : TOTAL_STEPS;
+    const effectiveSteps = vasitoFijo ? 3 : TOTAL_STEPS;
 
     return (
         <div className="builder-wrapper">
@@ -276,10 +278,10 @@ function IceCreamBuilder({ category }) {
                         </div>
                         <button className="builder-skip-btn" onClick={() => setSelectedSauces([])}>Sin salsa</button>
 
-                        {is3Bochas ? (
+                        {vasitoFijo ? (
                             <div>
                                 <div className="waffle-tier-banner mixto" style={{marginBottom: '0.5rem'}}>
-                                    🥤 3 bochas incluyen vasito ecológico automáticamente
+                                    🥤 {is3Bochas ? '3 bochas incluyen vasito ecológico automáticamente' : `Se sirve en ${vasitoFijo.label.toLowerCase()}`}
                                 </div>
                                 <button className="builder-add-btn" onClick={handleSave}>
                                     {isEditing ? 'Guardar cambios ✓' : 'Agregar al pedido 🛒'}
@@ -293,7 +295,7 @@ function IceCreamBuilder({ category }) {
             </div>
 
             {/* PASO 4 — Vasito (solo si NO son 3 bochas) */}
-            {!is3Bochas && (
+            {!vasitoFijo && (
                 <div className={`builder-step ${step === 4 ? 'active' : ''} ${!canProceedTo(4) ? 'disabled' : ''}`}>
                     <div className="builder-step-header" onClick={() => canProceedTo(4) && setStep(4)}>
                         <div className="builder-step-title">

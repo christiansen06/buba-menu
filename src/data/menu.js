@@ -507,8 +507,8 @@ export const menuCategories = [
     builderType: 'icecream',
     sizes: [
       { id: '1', label: '1 bocha', price: 3000 },
-      { id: '2', label: '2 bochas', price: 3500 },
-      { id: '3', label: '3 bochas', price: 4000 },
+      { id: '2', label: '2 bochas', price: 4000 },
+      { id: '3', label: '3 bochas', price: 5000 },
     ],
     flavors: [
       { id: 'chocolate', label: 'Chocolate' },

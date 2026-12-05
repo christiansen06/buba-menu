@@ -56,10 +56,9 @@ export const PRECIOS_TRUCK = {
             { id: 'jyq', label: 'Medialuna de Jamón y Queso', pricePerUnit: 2000 },
         ],
     },
-    // En el truck: 1 bocha $3.000, 2 bochas $4.000, 3 bochas $5.000. Sólo vasito
-    // ecológico (con chicos chiquitos el de barquillo hace mucho enchastre).
+    // Helados: mismos precios que el local. En el truck sólo vasito ecológico
+    // (con chicos chiquitos el de barquillo hace mucho enchastre).
     helados: {
-        sizes: [{ id: '1', label: '1 bocha', price: 3000 }, { id: '2', label: '2 bochas', price: 4000 }, { id: '3', label: '3 bochas', price: 5000 }],
         cupTypes: [{ id: 'papel', label: 'Vasito Ecológico', description: 'De papel reciclable' }],
     },
 };

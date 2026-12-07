@@ -3,7 +3,7 @@
 //
 // Precios del FOOD TRUCK (cartel del truck, 08/11/2026). Sólo lo que cambia
 // respecto del local: todo lo que no está acá (cafés calientes, waffles
-// —básico incluido—, tostados, pastelería, bebidas y promos) sale al mismo
+// —básico incluido—, tostados, pastelería, bebidas salvo el agua caliente, y promos) sale al mismo
 // precio que en el local.
 //
 // Se aplica una sola vez al cargar la página, si el aparato es del truck
@@ -42,6 +42,10 @@ export const SIZES_TRUCK = {
     postres: {
         chocotorta: tam('$6.000', 'N/A'),
         'postre-oreo': tam('$6.000', 'N/A'),
+    },
+    bebidas: {
+        // En el truck $1.000 (en el local, $500).
+        'agua-caliente': tam('$1.000', 'N/A'),
     },
 };
 

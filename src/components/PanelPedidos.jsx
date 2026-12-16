@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { esDueno } from '../config/cuentas.js';
 import { supabase, hayBase } from '../utils/supabase.js';
 import { formatPrice } from '../utils/format.js';
 import EditarPedido from './EditarPedido.jsx';
@@ -795,6 +796,7 @@ function TarjetaPedido({ pedido, nuevo, ocupado, onCobro, onCancelar, onReactiva
 
 function PanelPedidos() {
     const [sesion, setSesion] = useState(null);
+    const dueno = esDueno(sesion);   // la cuenta Equipo no ve "Para el cierre" ni cambia el PIN
     const [listo, setListo] = useState(false);          // ya se consultó la sesión guardada
     const [dia, setDia] = useState(() => new Date());
     const [pedidos, setPedidos] = useState(null);       // null = todavía no cargó
@@ -911,7 +913,11 @@ function PanelPedidos() {
         accion(pedido, () => supabase.rpc('reactivar_pedido', { p_id: pedido.id }), 'No se pudo deshacer');
 
     const pedirCancelar = (pedido) => {
-        if (hayPin === false) { setModal({ tipo: 'pin' }); return; }
+        if (hayPin === false) {
+            if (dueno) setModal({ tipo: 'pin' });
+            else setError('Todavía no hay PIN para cancelar: lo tiene que definir el dueño.');
+            return;
+        }
         setModal({ tipo: 'cancelar', pedido });
     };
 
@@ -983,7 +989,7 @@ function PanelPedidos() {
                 <button type="button" className="panel-btn-sec" onClick={recargar}>Actualizar</button>
             </div>
 
-            {hayPin === false && <FormPin hayPin={false} onListo={() => setHayPin(true)} />}
+            {hayPin === false && dueno && <FormPin hayPin={false} onListo={() => setHayPin(true)} />}
 
             {error && <p className="field-error panel-error">{error}</p>}
             {avisoPanel && (
@@ -999,7 +1005,8 @@ function PanelPedidos() {
             ) : (
                 <>
                 <AvisoSinMedio pedidos={pedidos} onVer={() => setFiltro('sin')} />
-                <ParaElCierre pedidos={pedidos} unidad={vista} dia={dia} />
+                {/* Los montos del día son sólo para el dueño: la cuenta Equipo no los ve. */}
+                {dueno && <ParaElCierre pedidos={pedidos} unidad={vista} dia={dia} />}
                 <BarraPedidos pedidos={pedidos} busqueda={busqueda} onBusqueda={setBusqueda}
                     orden={orden} onOrden={setOrden} filtro={filtro} onFiltro={setFiltro} />
                 {filtrados.length === 0 && (
@@ -1030,7 +1037,7 @@ function PanelPedidos() {
 
             <footer className="panel-pie">
                 <button type="button" className="panel-link" onClick={() => setModal({ tipo: 'aparato' })}>Este aparato</button>
-                {hayPin && <button type="button" className="panel-link" onClick={() => setModal({ tipo: 'pin' })}>Cambiar PIN</button>}
+                {hayPin && dueno && <button type="button" className="panel-link" onClick={() => setModal({ tipo: 'pin' })}>Cambiar PIN</button>}
                 <button type="button" className="panel-link" onClick={salir}>Cerrar sesión</button>
             </footer>
 
@@ -1082,7 +1089,7 @@ function PanelPedidos() {
                     </div>
                 </div>
             )}
-            {modal?.tipo === 'pin' && hayPin && (
+            {modal?.tipo === 'pin' && hayPin && dueno && (
                 <div className="admin-overlay" onClick={() => setModal(null)}>
                     <div className="admin-panel panel-modal" onClick={(e) => e.stopPropagation()}>
                         <FormPin hayPin onListo={() => setModal(null)} onCerrar={() => setModal(null)} />

@@ -7,6 +7,7 @@ import { formatPrice } from '../utils/format.js';
 import { getEstadoLocal, getTextoEstado } from '../utils/horarios.js';
 import { getUnidad, esMostrador } from '../config/unidad.js';
 import { TIPOS_DESCUENTO, calcularDescuento } from '../utils/descuento.js';
+import { promoCumpleActiva, calcularDescuentoCumple, faltaUnoParaElCumple, esPruebaCumple, NOTA_CUMPLE } from '../utils/promoCumple.js';
 import PaymentInfo from './PaymentInfo.jsx';
 
 // Última venta anotada, para no anotarla de nuevo si se reintenta el envío.
@@ -132,12 +133,17 @@ function Cart() {
     const [cuponAbierto, setCuponAbierto] = useState(false);
     const [desc, setDesc] = useState({ tipo: '', valor: '', linea: '', nota: '' });
     const lineaGratis = desc.tipo === 'tarjeta' ? items.find((it) => it.id === desc.linea) : null;
+    // Cumple de BüBa (21/12): 2da unidad al 50% pidiendo desde la app. Ver utils/promoCumple.js.
+    const cumple = promoCumpleActiva();
     const descuento = esMostrador()
         ? calcularDescuento(totalProductos, { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis?.unitPrice : desc.valor })
-        : 0;
+        : cumple ? calcularDescuentoCumple(items) : 0;
     const descuentoParaBase = descuento > 0
-        ? { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis.unitPrice : Number(desc.valor), nota: desc.nota.trim() }
+        ? esMostrador()
+            ? { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis.unitPrice : Number(desc.valor), nota: desc.nota.trim() }
+            : { tipo: 'monto', valor: descuento, nota: NOTA_CUMPLE }
         : null;
+    const etiquetaDescuento = cumple && !esMostrador() ? '🎂 Cumple BüBa · 2da al 50%' : '🏷️ Descuento';
 
     const delivery = aceptaDelivery() && salida === 'delivery';
     const envio = delivery ? aEntero(envioTexto) : 0;
@@ -229,7 +235,8 @@ function Cart() {
         // La firma NO incluye el medio de pago: cambiar de efectivo a
         // transferencia no hace que sea otro pedido.
         const firma = firmaPedido(items, total);
-        if (!yaAnotado(firma)) {
+        // En modo prueba del cumple (deploy de prueba) no se anota nada.
+        if (!esPruebaCumple() && !yaAnotado(firma)) {
             anotar(firma);
             void registrarPedido({ items, total, medioPago: paymentMethod, envio, descuento: descuentoParaBase, aclaracion: note });
         }
@@ -240,14 +247,14 @@ function Cart() {
 
     // Reintento manual: abre WhatsApp de nuevo SIN volver a anotar la venta.
     const enviarWhatsApp = () => {
-        sendOrderToWhatsApp({ items, total, name: name.trim(), note, hasConsultarItems, paymentMethod, envio, descuento });
+        sendOrderToWhatsApp({ items, total, name: name.trim(), note, hasConsultarItems, paymentMethod, envio, descuento, etiquetaDescuento });
     };
 
     // Respaldo para cuando WhatsApp no llega a mandarse (con señal floja no
     // puede resolver el número). Se copia el mensaje entero para pegarlo a mano.
     const handleCopyOrder = async () => {
         const texto = buildOrderMessage({
-            items, total, name: name.trim(), note, hasConsultarItems, paymentMethod, envio, descuento,
+            items, total, name: name.trim(), note, hasConsultarItems, paymentMethod, envio, descuento, etiquetaDescuento,
         });
         if (await copyToClipboard(texto)) {
             setCopiado(true);
@@ -613,9 +620,12 @@ function Cart() {
                                 <div className="cart-panel-footer">
                                     {descuento > 0 && (
                                         <div className="cart-total-row cart-descuento-row">
-                                            <span className="cart-total-label">🏷️ Descuento</span>
+                                            <span className="cart-total-label">{etiquetaDescuento}</span>
                                             <span>−{formatPrice(descuento)}</span>
                                         </div>
+                                    )}
+                                    {cumple && faltaUnoParaElCumple(items) && (
+                                        <p className="cart-cumple-aviso">🎂 ¡Es el cumple de BüBa! Sumá otro producto y el de menor precio sale al 50%.</p>
                                     )}
                                     <div className="cart-total-row">
                                         <span className="cart-total-label">Total</span>

@@ -288,3 +288,10 @@ language sql stable set search_path = '' as $$
 $$;
 revoke all on function public.fichaje_minutos(bigint) from public, anon, authenticated;
 revoke all on function public.fichaje_minutos_pausa(bigint) from public, anon, authenticated;
+
+-- Gestión sólo necesita saber SI tiene PIN (el hash nunca sale de la base):
+-- campo calculado que se pide como `tiene_pin` en el select.
+create or replace function public.tiene_pin(e public.empleados) returns boolean
+language sql stable set search_path = '' as $$ select e.pin_hash is not null $$;
+revoke all on function public.tiene_pin(public.empleados) from public, anon;
+grant execute on function public.tiene_pin(public.empleados) to authenticated;

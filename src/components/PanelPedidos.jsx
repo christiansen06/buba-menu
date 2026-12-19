@@ -884,7 +884,7 @@ function PanelPedidos() {
         return p.creado_en <= abierto.en || ahora - new Date(p.creado_en).getTime() < 10 * 60000;
     };
 
-    const salir = async () => { await supabase.auth.signOut(); volverAlMenu(); };
+    const salir = async () => { await supabase.auth.signOut({ scope: 'local' }); volverAlMenu(); };
 
     const moverDia = (delta) => {
         setDia((d) => { const n = new Date(d); n.setDate(n.getDate() + delta); return n; });

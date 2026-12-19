@@ -39,7 +39,7 @@ function AdminPanel({ onClose }) {
         recargar();
     };
 
-    const salir = async () => { await supabase.auth.signOut(); onClose(); };
+    const salir = async () => { await supabase.auth.signOut({ scope: 'local' }); onClose(); };
 
     const toggle = async (categoriaId, productoId, nombre, hayStock) => {
         setGuardando(`${categoriaId}:${productoId}`);

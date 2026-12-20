@@ -18,6 +18,8 @@ export function calcularDescuento(subtotal, { tipo, valor }) {
 /** Texto corto para la tarjeta del pedido: "Cupón $3.000", "Cupón 10 %", "Tarjeta completa". */
 export function textoDescuento(pedido, formatPrice) {
     if (!pedido.descuento || !pedido.descuento_tipo) return null;
+    // Cumple de BüBa (parte 61): más corto y claro en la tarjeta del pedido.
+    if (pedido.descuento_nota === 'Cumple BüBa 2 años · 2da unidad al 50%') return `🎂 Promo cumple · 2da unidad al 50% · −${formatPrice(pedido.descuento)}`;
     const base = pedido.descuento_tipo === 'tarjeta' ? '🎁 Tarjeta completa: producto gratis'
         : pedido.descuento_tipo === 'porcentaje' ? `🏷️ Cupón ${Number(pedido.descuento_valor)} %`
             : '🏷️ Cupón de descuento';

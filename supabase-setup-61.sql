@@ -191,12 +191,18 @@ begin
   elsif p_canal = 'qr' and coalesce(p_unidad, 'local') = 'local'
         and p_descuento is not null and jsonb_typeof(p_descuento) = 'object'
         and p_descuento->>'nota' = 'Cumple BüBa 2 años · 2da unidad al 50%' then
-    -- Cumple de BüBa (parte 61). Hora del pedido en Argentina.
+    -- Cumple de BüBa (parte 61). Hora del pedido en Argentina: la pone la
+    -- base, no el celular. En las pruebas de la base se puede fijar con
+    -- buba.cumple_hora (desde la app no se puede).
     select creado_en at time zone 'America/Argentina/Buenos_Aires' into v_hora from public.pedidos where id = v_id;
-    -- Promo: el 21/12 de 9 a 21 h.
+    if coalesce(current_setting('buba.cumple_prueba', true), '') = 'si' and coalesce(current_setting('buba.cumple_hora', true), '') <> '' then
+      v_hora := ('2026-12-21 ' || current_setting('buba.cumple_hora', true))::timestamp;
+    end if;
+    -- Promo: el 21/12 de 9 a 21 h (el menú la muestra hasta las 21; la base
+    -- acepta hasta las 21:30 los pedidos que quedaron trabados sin señal).
     v_valor := nullif(p_descuento->>'valor', '')::numeric;
     if (v_hora::date = date '2026-12-21' or coalesce(current_setting('buba.cumple_prueba', true), '') = 'si')
-       and v_hora::time >= time '09:00' and v_hora::time < time '21:00'
+       and v_hora::time >= time '08:45' and v_hora::time < time '21:30'
        and p_descuento->>'tipo' = 'monto' and v_valor > 0 then
       select coalesce(sum(cantidad * coalesce(precio_unitario, 0)), 0) into v_sub from public.pedido_items where pedido_id = v_id;
       -- Nunca más de la mitad de los productos: es lo máximo que puede dar la promo.
@@ -312,3 +318,8 @@ revoke all on function public.cumple_abierto(), public.cumple_codigo(), public.c
     public.cumple_resultado(bigint, text), public.cumple_resumen() from public, anon;
 grant execute on function public.cumple_dar_numero(), public.cumple_sortear(), public.cumple_resultado(bigint, text), public.cumple_resumen() to authenticated;
 grant execute on function public.cumple_cupon(uuid), public.cumple_participar(uuid) to anon, authenticated;
+
+-- Después de probar (las pruebas se deshacen, pero los contadores no
+-- vuelven atrás): que el primer cupón real sea el #1.
+-- alter table public.cumple_cupones alter column numero restart with 1;
+-- alter table public.cumple_sorteo alter column id restart with 1;

@@ -55,6 +55,14 @@ function modoPrueba() {
     }
 }
 
+/**
+ * ¿Es el día del cumple? Sin mirar el aparato: lo usan la tablet (panel,
+ * mostrador) para el sorteo y el botón 🎂 del cupón. En prueba, con =1.
+ */
+export function esDiaCumple(date = new Date()) {
+    return hoyEnArgentina(date) === FECHA_CUMPLE || modoPrueba() === '1';
+}
+
 /** Modo prueba: sólo fuera de producción y con ?probar-cumple=1 en la URL. */
 export function esPruebaCumple() {
     return modoPrueba() === '1';

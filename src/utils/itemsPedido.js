@@ -144,5 +144,7 @@ export function textoBuscable(pedido) {
             const b = bloqueDe(it);
             return [it.nombre, b.titulo, b.sub, ...b.badges.map((x) => x.texto), ...b.secciones.flatMap((s) => s.valores)].join(' ');
         })
-        .join(' ') + (pedido.aclaracion ? ` aclaracion ${pedido.aclaracion}` : '');
+        .join(' ') + (pedido.aclaracion ? ` aclaracion ${pedido.aclaracion}` : '')
+        // Cumple (parte 61): buscar "#57" o "57" encuentra el pedido del cupón.
+        + (pedido.cumple_cupon ? ` #${pedido.cumple_cupon} cupon ${pedido.cumple_cupones?.codigo || ''}` : '');
 }

@@ -7,7 +7,7 @@ import { formatPrice } from '../utils/format.js';
 import { getEstadoLocal, getTextoEstado } from '../utils/horarios.js';
 import { getUnidad, esMostrador } from '../config/unidad.js';
 import { TIPOS_DESCUENTO, calcularDescuento } from '../utils/descuento.js';
-import { promoCumpleActiva, calcularDescuentoCumple, faltaUnoParaElCumple, esPruebaCumple, NOTA_CUMPLE, etapaCumple, HORA_SORTEO } from '../utils/promoCumple.js';
+import { promoCumpleActiva, calcularDescuentoCumple, faltaUnoParaElCumple, esPruebaCumple, NOTA_CUMPLE, etapaCumple, HORA_SORTEO, esDiaCumple } from '../utils/promoCumple.js';
 import { useCuponCumple, marcarParticipa } from '../utils/cuponCumple.js';
 import PaymentInfo from './PaymentInfo.jsx';
 
@@ -136,19 +136,27 @@ function Cart() {
     const lineaGratis = desc.tipo === 'tarjeta' ? items.find((it) => it.id === desc.linea) : null;
     // Cumple de BüBa (21/12): 2da unidad al 50% pidiendo desde la app. Ver utils/promoCumple.js.
     const cumple = promoCumpleActiva();
+    // En el mostrador, el 21/12 el cupón tiene un botón 🎂 que calcula la promo
+    // del cumple solo (para el que no puede pedir por la app).
     const descuento = esMostrador()
-        ? calcularDescuento(totalProductos, { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis?.unitPrice : desc.valor })
+        ? desc.tipo === 'cumple'
+            ? calcularDescuentoCumple(items)
+            : calcularDescuento(totalProductos, { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis?.unitPrice : desc.valor })
         : cumple ? calcularDescuentoCumple(items) : 0;
     // Cupón del cumple (parte 61): viaja con el pedido aunque no haya descuento
     // (un solo producto, o fuera de horario): con él el pedido participa del sorteo.
     const cuponCumple = useCuponCumple();
     const conCupon = !esMostrador() && etapaCumple() === 'cumple' && cuponCumple?.numero ? cuponCumple : null;
     const descuentoParaBase = esMostrador()
-        ? descuento > 0 ? { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis.unitPrice : Number(desc.valor), nota: desc.nota.trim() } : null
+        ? descuento > 0
+            ? desc.tipo === 'cumple'
+                ? { tipo: 'monto', valor: descuento, nota: NOTA_CUMPLE }
+                : { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis.unitPrice : Number(desc.valor), nota: desc.nota.trim() }
+            : null
         : descuento > 0 || conCupon?.token
             ? { tipo: 'monto', valor: descuento, nota: NOTA_CUMPLE, ...(conCupon?.token ? { cupon: conCupon.token } : {}) }
             : null;
-    const etiquetaDescuento = cumple && !esMostrador() ? '🎂 Cumple BüBa · 2da al 50%' : '🏷️ Descuento';
+    const etiquetaDescuento = (cumple && !esMostrador()) || (esMostrador() && desc.tipo === 'cumple') ? '🎂 Cumple BüBa · 2da al 50%' : '🏷️ Descuento';
 
     const delivery = aceptaDelivery() && salida === 'delivery';
     const envio = delivery ? aEntero(envioTexto) : 0;
@@ -574,6 +582,9 @@ function Cart() {
                                     <div className="cart-cupon">
                                         <div className="cart-cupon-tipos" role="group" aria-label="Tipo de descuento">
                                             <button type="button" className={`panel-chip ${desc.tipo === '' ? 'activo' : ''}`} onClick={() => setDesc({ ...desc, tipo: '' })}>Sin descuento</button>
+                                            {esDiaCumple() && (
+                                                <button type="button" className={`panel-chip panel-chip-cumple ${desc.tipo === 'cumple' ? 'activo' : ''}`} onClick={() => setDesc({ ...desc, tipo: 'cumple', valor: '' })}>🎂 Cumple · 2da al 50%</button>
+                                            )}
                                             {TIPOS_DESCUENTO.map((t) => (
                                                 <button key={t.id} type="button" className={`panel-chip ${desc.tipo === t.id ? 'activo' : ''}`}
                                                     onClick={() => setDesc({ ...desc, tipo: t.id, valor: t.id === desc.tipo ? desc.valor : '' })}>{t.etiqueta}</button>
@@ -595,7 +606,10 @@ function Cart() {
                                                 ))}
                                             </select>
                                         )}
-                                        {desc.tipo && (
+                                        {desc.tipo === 'cumple' && (
+                                            <p className="cart-cupon-cumple">La mitad más barata de los productos sale al 50% (los combos no entran){descuento > 0 ? `: −${formatPrice(descuento)}` : ': sumá al menos 2 productos'}.</p>
+                                        )}
+                                        {desc.tipo && desc.tipo !== 'cumple' && (
                                             <input type="text" maxLength={120} placeholder="Nota (opcional): cupón Instagram…" aria-label="Nota del descuento" value={desc.nota}
                                                 onChange={(e) => setDesc({ ...desc, nota: e.target.value })} />
                                         )}

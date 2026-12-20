@@ -3,6 +3,8 @@ import { esDueno } from '../config/cuentas.js';
 import { supabase, hayBase } from '../utils/supabase.js';
 import { formatPrice } from '../utils/format.js';
 import EditarPedido from './EditarPedido.jsx';
+import CumpleTablet from './CumpleTablet.jsx';
+import { esDiaCumple } from '../utils/promoCumple.js';
 import MandarAlCliente from './MandarAlCliente.jsx';
 import DeliveryPeya from './DeliveryPeya.jsx';
 import ItemsPedido from './ItemsPedido.jsx';
@@ -726,6 +728,9 @@ function TarjetaPedido({ pedido, nuevo, ocupado, onCobro, onCancelar, onReactiva
                     <span className="solo-lector"> — cambiar día u hora</span>
                 </button>
                 {nuevo && <span className="panel-pedido-nuevo">🆕 Nuevo</span>}
+                {pedido.cumple_cupon && (
+                    <span className="panel-pedido-cupon" title="Número del sorteo del cumple">🎟️ #{pedido.cumple_cupon}{pedido.cumple_cupones?.codigo ? ` · ${pedido.cumple_cupones.codigo}` : ''}</span>
+                )}
                 <span className="panel-pedido-canal">
                     {medio === 'uber' ? '🛵 Uber Eats' : pedido.peya_efectivo ? '🛵 PeYa en efectivo' : pedido.canal === 'mostrador' ? '🧾 Mostrador' : pedido.canal === 'qr' ? '📲 Menú QR' : '—'}
                 </span>
@@ -835,7 +840,7 @@ function PanelPedidos() {
         const { ini, fin } = limitesDelDia(dia);
         supabase
             .from('pedidos')
-            .select('id, creado_en, total, envio, peya_efectivo, descuento, descuento_tipo, descuento_valor, descuento_nota, aclaracion, posnet_tipo, medio_pago, medio_pago_cobro, canal, unidad, estado, motivo_cancelacion, pedido_items(id, categoria_id, producto_id, variante, nombre, cantidad, precio_unitario, detalle)')
+            .select('id, creado_en, total, envio, peya_efectivo, descuento, descuento_tipo, descuento_valor, descuento_nota, aclaracion, posnet_tipo, medio_pago, medio_pago_cobro, canal, unidad, estado, motivo_cancelacion, cumple_cupon, cumple_cupones(codigo), pedido_items(id, categoria_id, producto_id, variante, nombre, cantidad, precio_unitario, detalle)')
             .eq('unidad', vista)            // la tablet del truck no ve (ni cancela) los del local: ver vistaInicial
             .is('plataforma', null)         // las ventas de Uber importadas del reporte no se tocan desde acá
             .gte('creado_en', ini)
@@ -988,6 +993,9 @@ function PanelPedidos() {
                 {cancelados > 0 && <span className="panel-resumen-cancelados">+ {cancelados} cancelado{cancelados > 1 ? 's' : ''}</span>}
                 <button type="button" className="panel-btn-sec" onClick={recargar}>Actualizar</button>
             </div>
+
+            {/* Cumple de BüBa (parte 61): sorteo y número a mano, sólo el 21/12 en el local. */}
+            {esDiaCumple() && vista === 'local' && esHoy(dia) && <CumpleTablet />}
 
             {hayPin === false && dueno && <FormPin hayPin={false} onListo={() => setHayPin(true)} />}
 

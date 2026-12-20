@@ -33,6 +33,10 @@ export function mensajeParaCliente(pedido) {
     if (descuento > 0) lineas.push(`Descuento: −${formatPrice(descuento)}`);
     if (envio > 0) lineas.push(`🛵 Envío: ${formatPrice(envio)}`);
     lineas.push(`*Total: ${formatPrice(pedido.total)}*`);
+    // Cumple (parte 61): el número del sorteo de las 19 h.
+    if (pedido.cumple_cupon) {
+        lineas.push('', `🎟️ Tu número para el sorteo de las 19 h: *#${pedido.cumple_cupon}${pedido.cumple_cupones?.codigo ? ` · ${pedido.cumple_cupones.codigo}` : ''}*`);
+    }
 
     if (!medio || medio === 'transferencia') {
         lineas.push('', '💸 Para transferir:', `Alias: *${aliasDe(pedido.unidad)}*`, `Titular: ${PAYMENT_CONFIG.aliasHolder}`, 'Mandanos el comprobante por acá 🙌');

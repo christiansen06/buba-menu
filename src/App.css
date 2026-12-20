@@ -5537,16 +5537,16 @@ img.product-image.product-photo {
 /* El del día es un botón: abre el anuncio con el cupón. Entra deslizando y
    un brillo lo recorre cada tanto. */
 button.cumple-banner { width: 100%; border: 0; border-bottom: 2px solid hsl(var(--buba-pink-h) 77.3% 70.6% / 0.7); font-family: inherit; cursor: pointer; position: relative; overflow: hidden; }
-.cumple-banner-cumple { animation: cumple-baja 0.6s cubic-bezier(.2,1.3,.4,1) both; }
-.cumple-banner-cumple::after {
+.cumple-banner-cumple, .cumple-banner-vispera { position: relative; overflow: hidden; animation: cumple-baja 0.6s cubic-bezier(.2,1.3,.4,1) both; }
+.cumple-banner-cumple::after, .cumple-banner-vispera::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%);
   transform: translateX(-120%); animation: cumple-brillo-pasa 3.5s ease-in-out 1s infinite;
 }
-.cumple-banner-cumple .cumple-banner-icono { display: inline-block; animation: cumple-salta 1.8s ease-in-out 0.6s infinite; }
+.cumple-banner-cumple .cumple-banner-icono, .cumple-banner-vispera .cumple-banner-icono { display: inline-block; animation: cumple-salta 1.8s ease-in-out 0.6s infinite; }
 .cumple-banner-ver { margin-left: 0.4rem; font-weight: 800; white-space: nowrap; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(255,255,255,0.6); font-size: 0.8rem; }
 [data-theme="dark"] .cumple-banner-ver { background: rgba(255,255,255,0.15); }
-[data-theme="dark"] .cumple-banner-cumple::after { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.18) 50%, transparent 65%); }
+[data-theme="dark"] .cumple-banner-cumple::after, [data-theme="dark"] .cumple-banner-vispera::after { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.18) 50%, transparent 65%); }
 @keyframes cumple-baja { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes cumple-brillo-pasa { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
 @keyframes cumple-salta { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px) rotate(-12deg); } 90% { transform: translateY(0) rotate(10deg); } }
@@ -5664,9 +5664,10 @@ button.cumple-banner { width: 100%; border: 0; border-bottom: 2px solid hsl(var(
 
 @media (prefers-reduced-motion: reduce) {
   .cumple-banner-cumple, .cumple-banner-cumple::after, .cumple-banner-cumple .cumple-banner-icono,
+  .cumple-banner-vispera, .cumple-banner-vispera::after, .cumple-banner-vispera .cumple-banner-icono,
   .cumple-pop, .cumple-pop-fondo, .cumple-pop-torta, .cumple-ticket, .cumple-ticket-numero,
   .cumple-enviado, .cumple-enviado-numero, .cumple-brillo, .cumple-brillo::after { animation: none !important; }
-  .cumple-banner-cumple::after { display: none; }
+  .cumple-banner-cumple::after, .cumple-banner-vispera::after { display: none; }
   .cumple-confeti { display: none; }
 }
 @media (max-width: 380px) {
@@ -5674,4 +5675,53 @@ button.cumple-banner { width: 100%; border: 0; border-bottom: 2px solid hsl(var(
   .cumple-pop h2 { font-size: 1.45rem; }
   .cumple-pop-50 strong { font-size: 2.2rem; }
   .cumple-ticket-numero { font-size: 1.7rem; }
+}
+
+/* ---------- Cumple en la tablet (parte 61) ---------- */
+.panel-pedido-cupon { font-size: 0.78rem; font-weight: 800; padding: 0.1rem 0.5rem; border-radius: 999px; background: hsl(var(--buba-pink-h) 80% 93%); color: hsl(var(--buba-pink-h) 55% 30%); white-space: nowrap; }
+[data-theme="dark"] .panel-pedido-cupon { background: hsl(var(--buba-pink-h) 35% 22%); color: hsl(var(--buba-pink-h) 80% 85%); }
+.panel-chip-cumple { border-color: hsl(var(--buba-pink-h) 60% 70%) !important; }
+.cart-cupon-cumple { margin: 0.3rem 0 0; font-size: 0.82rem; font-weight: 600; }
+
+.cumple-tablet { margin: 0.6rem 0 0.8rem; padding: 0.8rem 1rem; border-radius: 16px; background: linear-gradient(120deg, hsl(var(--buba-cyan-h) 85% 92%), hsl(var(--buba-pink-h) 80% 95%)); border: 1px solid hsl(var(--buba-pink-h) 60% 80%); }
+[data-theme="dark"] .cumple-tablet { background: linear-gradient(120deg, hsl(var(--buba-cyan-h) 50% 16%), hsl(var(--buba-pink-h) 30% 18%)); border-color: hsl(var(--buba-pink-h) 40% 35%); }
+.cumple-tablet-cab { display: flex; align-items: center; gap: 0.8rem; justify-content: space-between; flex-wrap: wrap; }
+.cumple-tablet-cab p { margin: 0; }
+.cumple-tablet-titulo { font-weight: 800; font-size: 1.05rem; }
+.cumple-tablet-dato { font-size: 0.88rem; }
+.cumple-tablet-sortear { border: 0; border-radius: 14px; padding: 0.75rem 1.3rem; font: inherit; font-weight: 900; font-size: 1.1rem; color: #fff; background: hsl(var(--buba-cyan-h) 75% 32%); cursor: pointer; box-shadow: 0 6px 16px hsl(var(--buba-cyan-h) 70% 30% / 0.35); }
+.cumple-tablet-sortear:disabled { opacity: 0.45; cursor: not-allowed; }
+[data-theme="dark"] .cumple-tablet-sortear { background: var(--buba-cyan); color: #052a2f; }
+.cumple-tablet-pendiente { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; font-size: 0.9rem; padding: 0.5rem 0.7rem; border-radius: 10px; background: hsl(var(--buba-amber-h) 100% 85%); color: #3a2a00; }
+.cumple-tablet-botones { display: inline-flex; gap: 0.4rem; }
+.cumple-tablet-historia { margin: 0.5rem 0 0; font-size: 0.82rem; opacity: 0.85; }
+/* El número a mano está a propósito poco visible: chiquito, abajo a la derecha. */
+.cumple-tablet-mano { margin-top: 0.4rem; display: flex; justify-content: flex-end; }
+.cumple-tablet-link { border: 0; background: none; font: inherit; font-size: 0.72rem; opacity: 0.55; text-decoration: underline; cursor: pointer; padding: 0.2rem; color: inherit; }
+.cumple-tablet-dado { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.cumple-tablet-dado strong { font-size: 1.5rem; font-weight: 900; letter-spacing: 0.02em; }
+
+/* Sorteo a pantalla completa */
+.sorteo-fondo { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 1rem; background: radial-gradient(circle at 50% 40%, hsl(var(--buba-cyan-h) 70% 30%), hsl(var(--buba-cyan-h) 70% 10%)); color: #fff; overflow: hidden; animation: cumple-fondo 0.3s ease both; }
+.sorteo-caja { position: relative; z-index: 1; text-align: center; max-width: 640px; }
+.sorteo-titulo { margin: 0 0 0.5rem; font-size: 1.3rem; font-weight: 800; letter-spacing: 0.02em; opacity: 0.9; }
+.sorteo-numero { margin: 0; font-size: clamp(6rem, 26vw, 13rem); line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; text-shadow: 0 6px 30px rgba(0,0,0,0.35); }
+.sorteo-numero.girando { color: hsl(var(--buba-cyan-h) 90% 75%); }
+.sorteo-numero.ganador { color: #fff; animation: sorteo-gana 0.9s cubic-bezier(.2,1.5,.4,1) both; text-shadow: 0 0 40px hsl(var(--buba-pink-h) 80% 70% / 0.8), 0 6px 30px rgba(0,0,0,0.35); }
+.sorteo-codigo { margin: 0.4rem 0 0; font-size: 1.6rem; }
+.sorteo-codigo strong { letter-spacing: 0.15em; padding: 0.1rem 0.6rem; border-radius: 10px; background: hsl(var(--buba-pink-h) 70% 60%); color: #2a0628; }
+.sorteo-sub { margin: 0.8rem 0 0; font-size: 1.05rem; opacity: 0.9; }
+.sorteo-ayuda { margin: 0.4rem 0 0; font-size: 0.9rem; opacity: 0.7; }
+.sorteo-acciones { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
+.sorteo-btn { border: 2px solid rgba(255,255,255,0.7); background: transparent; color: #fff; font: inherit; font-weight: 800; font-size: 1.05rem; padding: 0.8rem 1.3rem; border-radius: 14px; cursor: pointer; }
+.sorteo-btn-si { background: #fff; color: hsl(var(--buba-cyan-h) 70% 20%); border-color: #fff; }
+.sorteo-btn:disabled { opacity: 0.5; }
+.sorteo-error { margin: 1rem 0; font-weight: 700; color: #ffd0d0; }
+.sorteo-confeti { position: absolute; inset: 0; pointer-events: none; }
+.sorteo-confeti span { position: absolute; top: -14px; width: 10px; height: 16px; border-radius: 2px; opacity: 0; animation: sorteo-cae 2.6s cubic-bezier(.3,.6,.6,1) forwards; }
+@keyframes sorteo-gana { 0% { transform: scale(0.4); } 60% { transform: scale(1.15); } 100% { transform: none; } }
+@keyframes sorteo-cae { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0.9; transform: translateY(105vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sorteo-numero.ganador, .sorteo-fondo { animation: none; }
+  .sorteo-confeti { display: none; }
 }

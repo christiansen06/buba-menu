@@ -74,7 +74,7 @@ function splitLabel(label) {
     return { title: parts[0], detail: parts.slice(1) };
 }
 
-export function buildOrderMessage({ items, total, name, note, hasConsultarItems, paymentMethod, envio = 0, descuento = 0, etiquetaDescuento = '🏷️ Descuento' }) {
+export function buildOrderMessage({ items, total, name, note, hasConsultarItems, paymentMethod, envio = 0, descuento = 0, etiquetaDescuento = '🏷️ Descuento', cuponCumple = null }) {
     const L = [];
 
     // Durante el evento el local y el truck mandan al mismo WhatsApp: el
@@ -140,6 +140,14 @@ export function buildOrderMessage({ items, total, name, note, hasConsultarItems,
 
     if (hasConsultarItems) {
         L.push('_(Algunos ítems se cotizan en el mostrador)_');
+    }
+
+    // Cumple de BüBa (parte 61): el cupón del celular es su número del sorteo.
+    if (cuponCumple?.numero) {
+        L.push('');
+        L.push(cuponCumple.abierto === false
+            ? `🎟️ *Cupón cumple:* #${cuponCumple.numero} · ${cuponCumple.codigo}`
+            : `🎟️ *Cupón cumple:* #${cuponCumple.numero} · ${cuponCumple.codigo} — participa del sorteo de las 19 h`);
     }
 
     if (note && note.trim()) {
@@ -215,7 +223,12 @@ function esTactil() {
  * pestaña, así que tampoco queda nada colgado.
  */
 export function sendOrderToWhatsApp(payload) {
-    const texto = encodeURIComponent(buildOrderMessage(payload));
+    abrirWhatsApp(buildOrderMessage(payload));
+}
+
+/** Abre el chat de BüBa con ese texto (mismo truco que el pedido: sin pestañas colgadas). */
+export function abrirWhatsApp(mensaje) {
+    const texto = encodeURIComponent(mensaje);
     const web = `https://wa.me/${BUBA_WHATSAPP}?text=${texto}`;
 
     if (!esTactil()) {

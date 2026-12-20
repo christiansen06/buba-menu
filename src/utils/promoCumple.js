@@ -77,10 +77,23 @@ export function etapaCumple(date = new Date()) {
     return null;
 }
 
-/** ¿Corre la promo para este pedido? Día del cumple, app (QR) y local. */
+/** Hora de Argentina como 'HH:MM'. */
+export function horaEnArgentina(date = new Date()) {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date);
+}
+
+/** Horario de la promo (parte 61): de 9 a 21 h. La base acepta hasta las 21:30 lo que quedó trabado sin señal. */
+export const PROMO_DESDE = '09:00';
+export const PROMO_HASTA = '21:00';
+export const HORA_SORTEO = '19 h';
+export const HORA_TORTA = '18 h';
+
+/** ¿Corre la promo para este pedido? Día del cumple de 9 a 21, app (QR) y local. */
 export function promoCumpleActiva(date = new Date()) {
     if (esMostrador() || getCanal() !== 'qr' || getUnidad() !== 'local') return false;
-    return hoyEnArgentina(date) === FECHA_CUMPLE || esPruebaCumple();
+    if (esPruebaCumple()) return true;
+    const hora = horaEnArgentina(date);
+    return hoyEnArgentina(date) === FECHA_CUMPLE && hora >= PROMO_DESDE && hora < PROMO_HASTA;
 }
 
 /** Precios de cada unidad que entra en la promo (un 2x cuenta como dos). */

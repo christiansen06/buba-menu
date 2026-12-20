@@ -7,7 +7,8 @@ import { formatPrice } from '../utils/format.js';
 import { getEstadoLocal, getTextoEstado } from '../utils/horarios.js';
 import { getUnidad, esMostrador } from '../config/unidad.js';
 import { TIPOS_DESCUENTO, calcularDescuento } from '../utils/descuento.js';
-import { promoCumpleActiva, calcularDescuentoCumple, faltaUnoParaElCumple, esPruebaCumple, NOTA_CUMPLE } from '../utils/promoCumple.js';
+import { promoCumpleActiva, calcularDescuentoCumple, faltaUnoParaElCumple, esPruebaCumple, NOTA_CUMPLE, etapaCumple, HORA_SORTEO } from '../utils/promoCumple.js';
+import { useCuponCumple, marcarParticipa } from '../utils/cuponCumple.js';
 import PaymentInfo from './PaymentInfo.jsx';
 
 // Última venta anotada, para no anotarla de nuevo si se reintenta el envío.
@@ -138,11 +139,15 @@ function Cart() {
     const descuento = esMostrador()
         ? calcularDescuento(totalProductos, { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis?.unitPrice : desc.valor })
         : cumple ? calcularDescuentoCumple(items) : 0;
-    const descuentoParaBase = descuento > 0
-        ? esMostrador()
-            ? { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis.unitPrice : Number(desc.valor), nota: desc.nota.trim() }
-            : { tipo: 'monto', valor: descuento, nota: NOTA_CUMPLE }
-        : null;
+    // Cupón del cumple (parte 61): viaja con el pedido aunque no haya descuento
+    // (un solo producto, o fuera de horario): con él el pedido participa del sorteo.
+    const cuponCumple = useCuponCumple();
+    const conCupon = !esMostrador() && etapaCumple() === 'cumple' && cuponCumple?.numero ? cuponCumple : null;
+    const descuentoParaBase = esMostrador()
+        ? descuento > 0 ? { tipo: desc.tipo, valor: desc.tipo === 'tarjeta' ? lineaGratis.unitPrice : Number(desc.valor), nota: desc.nota.trim() } : null
+        : descuento > 0 || conCupon?.token
+            ? { tipo: 'monto', valor: descuento, nota: NOTA_CUMPLE, ...(conCupon?.token ? { cupon: conCupon.token } : {}) }
+            : null;
     const etiquetaDescuento = cumple && !esMostrador() ? '🎂 Cumple BüBa · 2da al 50%' : '🏷️ Descuento';
 
     const delivery = aceptaDelivery() && salida === 'delivery';
@@ -240,6 +245,7 @@ function Cart() {
             anotar(firma);
             void registrarPedido({ items, total, medioPago: paymentMethod, envio, descuento: descuentoParaBase, aclaracion: note });
         }
+        if (conCupon) marcarParticipa();
 
         enviarWhatsApp();
         setSent(true);
@@ -247,14 +253,14 @@ function Cart() {
 
     // Reintento manual: abre WhatsApp de nuevo SIN volver a anotar la venta.
     const enviarWhatsApp = () => {
-        sendOrderToWhatsApp({ items, total, name: name.trim(), note, hasConsultarItems, paymentMethod, envio, descuento, etiquetaDescuento });
+        sendOrderToWhatsApp({ items, total, name: name.trim(), note, hasConsultarItems, paymentMethod, envio, descuento, etiquetaDescuento, cuponCumple: conCupon });
     };
 
     // Respaldo para cuando WhatsApp no llega a mandarse (con señal floja no
     // puede resolver el número). Se copia el mensaje entero para pegarlo a mano.
     const handleCopyOrder = async () => {
         const texto = buildOrderMessage({
-            items, total, name: name.trim(), note, hasConsultarItems, paymentMethod, envio, descuento, etiquetaDescuento,
+            items, total, name: name.trim(), note, hasConsultarItems, paymentMethod, envio, descuento, etiquetaDescuento, cuponCumple: conCupon,
         });
         if (await copyToClipboard(texto)) {
             setCopiado(true);
@@ -337,6 +343,13 @@ function Cart() {
                                                 ? ' Se cobra con QR 📱'
                                             : ' Acá tenés de nuevo los datos para transferir 👇'}
                                 </p>
+                                {conCupon && conCupon.abierto !== false && (
+                                    <div className="cumple-enviado" role="status">
+                                        <p className="cumple-enviado-titulo">🎟️ Participás del sorteo de las {HORA_SORTEO}</p>
+                                        <p className="cumple-enviado-numero">#{conCupon.numero}<span> · {conCupon.codigo}</span></p>
+                                        <p className="cumple-enviado-letra">Guardá este número: si sale, mostrás esta pantalla en el local.</p>
+                                    </div>
+                                )}
                                 {/* Respaldo para quien sí vuelve al menú: los datos ya los vio
                                     en el checkout y también le quedaron en el chat de WhatsApp. */}
                                 {paymentMethod === 'transferencia' && (
@@ -619,7 +632,7 @@ function Cart() {
 
                                 <div className="cart-panel-footer">
                                     {descuento > 0 && (
-                                        <div className="cart-total-row cart-descuento-row">
+                                        <div className={`cart-total-row cart-descuento-row${cumple && !esMostrador() ? ' cumple-brillo' : ''}`} key={descuento}>
                                             <span className="cart-total-label">{etiquetaDescuento}</span>
                                             <span>−{formatPrice(descuento)}</span>
                                         </div>

@@ -11,6 +11,7 @@ import StickyNav from './components/StickyNav';
 import PanelPedidos from './components/PanelPedidos.jsx';
 import AvisoVersion from './components/AvisoVersion.jsx';
 import CumpleBanner from './components/CumpleBanner.jsx';
+import CumplePopup from './components/CumplePopup.jsx';
 import { CartProvider } from './context/CartContext';
 import { DisponibilidadProvider } from './context/DisponibilidadContext.jsx';
 import { esMostrador, getUnidad, UNIDAD_LABEL } from './config/unidad.js';
@@ -132,6 +133,7 @@ function App() {
                 <InstagramSection />
                 <LocationSection />
                 <Cart />
+                <CumplePopup />
             </CartProvider>
         </DisponibilidadProvider>
     );

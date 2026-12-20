@@ -5534,6 +5534,22 @@ img.product-image.product-photo {
   border-bottom: 2px solid hsl(var(--buba-pink-h) 77.3% 70.6% / 0.7);
 }
 .cumple-banner p { margin: 0; }
+/* El del día es un botón: abre el anuncio con el cupón. Entra deslizando y
+   un brillo lo recorre cada tanto. */
+button.cumple-banner { width: 100%; border: 0; border-bottom: 2px solid hsl(var(--buba-pink-h) 77.3% 70.6% / 0.7); font-family: inherit; cursor: pointer; position: relative; overflow: hidden; }
+.cumple-banner-cumple { animation: cumple-baja 0.6s cubic-bezier(.2,1.3,.4,1) both; }
+.cumple-banner-cumple::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%);
+  transform: translateX(-120%); animation: cumple-brillo-pasa 3.5s ease-in-out 1s infinite;
+}
+.cumple-banner-cumple .cumple-banner-icono { display: inline-block; animation: cumple-salta 1.8s ease-in-out 0.6s infinite; }
+.cumple-banner-ver { margin-left: 0.4rem; font-weight: 800; white-space: nowrap; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(255,255,255,0.6); font-size: 0.8rem; }
+[data-theme="dark"] .cumple-banner-ver { background: rgba(255,255,255,0.15); }
+[data-theme="dark"] .cumple-banner-cumple::after { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.18) 50%, transparent 65%); }
+@keyframes cumple-baja { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cumple-brillo-pasa { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
+@keyframes cumple-salta { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-3px) rotate(-12deg); } 90% { transform: translateY(0) rotate(10deg); } }
 .cumple-banner strong { font-weight: 800; }
 .cumple-banner-icono { font-size: 1.25rem; line-height: 1; }
 [data-theme="dark"] .cumple-banner {
@@ -5549,4 +5565,113 @@ img.product-image.product-photo {
   .cumple-banner strong { display: block; font-size: 0.9rem; }
   .cumple-banner-largo { display: none; }
   .cumple-banner-corto { display: block; }
+  .cumple-banner-ver { display: none; }
+  button.cumple-banner { line-height: 1.3; }
+}
+@media (max-width: 380px) {
+  .cumple-banner { font-size: 0.76rem; padding: 0.4rem 0.6rem; gap: 0.4rem; }
+  .cumple-banner strong { font-size: 0.86rem; }
+}
+
+/* ---------- Cumple: anuncio con el cupón (parte 61) ---------- */
+.cumple-pop-fondo {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem;
+  background: rgba(10, 40, 45, 0.55); backdrop-filter: blur(3px);
+  animation: cumple-fondo 0.25s ease both;
+}
+.cumple-pop {
+  position: relative; overflow: hidden; width: min(400px, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto;
+  background: #fff; color: var(--buba-dark); border-radius: 22px; padding: 1.4rem 1.25rem 1.1rem; text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 60, 70, 0.35);
+  animation: cumple-emerge 0.65s cubic-bezier(.18,1.4,.4,1) both;
+}
+.cumple-pop-x { position: absolute; top: 0.6rem; right: 0.6rem; width: 34px; height: 34px; border-radius: 50%; border: 0; background: hsl(var(--buba-cyan-h) 80% 94%); color: inherit; font-size: 0.95rem; cursor: pointer; z-index: 2; }
+.cumple-pop-cabeza { position: relative; z-index: 1; }
+.cumple-pop-torta { display: inline-block; font-size: 2.6rem; line-height: 1; animation: cumple-torta 0.9s cubic-bezier(.2,1.5,.4,1) 0.25s both; }
+.cumple-pop-antetitulo { margin: 0.4rem 0 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: hsl(var(--buba-cyan-h) 70% 30%); }
+.cumple-pop h2 { margin: 0.1rem 0 0.5rem; font-size: 1.7rem; line-height: 1.1; color: hsl(var(--buba-cyan-h) 70% 18%); }
+.cumple-pop-promo { position: relative; z-index: 1; margin: 0 auto 0.9rem; padding: 0.7rem 0.9rem; border-radius: 16px; background: linear-gradient(135deg, var(--buba-cyan), hsl(var(--buba-cyan-h) 88% 66%)); color: hsl(var(--buba-cyan-h) 70% 12%); }
+.cumple-pop-50 { margin: 0; display: flex; align-items: baseline; justify-content: center; gap: 0.45rem; }
+.cumple-pop-50 strong { font-size: 2.6rem; line-height: 1; font-weight: 900; letter-spacing: -0.03em; }
+.cumple-pop-50 span { font-size: 1.1rem; font-weight: 800; }
+.cumple-pop-letra { margin: 0.25rem 0 0; font-size: 0.82rem; font-weight: 600; }
+
+/* El cupón como ticket: dos partes con un corte punteado y muescas. */
+.cumple-ticket {
+  position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto; text-align: left;
+  border-radius: 14px; background: hsl(var(--buba-pink-h) 80% 96%); border: 2px dashed hsl(var(--buba-pink-h) 60% 70%);
+  margin-bottom: 0.4rem; animation: cumple-ticket 0.7s cubic-bezier(.2,1.3,.4,1) 0.45s both;
+}
+.cumple-ticket-izq { padding: 0.7rem 0.85rem; border-right: 2px dashed hsl(var(--buba-pink-h) 60% 70%); }
+.cumple-ticket-der { padding: 0.6rem 0.75rem; max-width: 7.5rem; display: grid; align-content: center; justify-items: center; text-align: center; gap: 0.2rem; font-size: 0.76rem; line-height: 1.25; }
+.cumple-ticket-der span { font-size: 1.5rem; }
+.cumple-ticket-der p { margin: 0; }
+.cumple-ticket-etiqueta { margin: 0; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: hsl(var(--buba-pink-h) 50% 40%); }
+.cumple-ticket-numero { margin: 0.05rem 0; font-size: 2rem; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: hsl(var(--buba-pink-h) 55% 32%); animation: cumple-numero 0.6s cubic-bezier(.2,1.4,.4,1) 0.8s both; }
+.cumple-ticket-numero span { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.06em; }
+.cumple-ticket-numero.cargando { opacity: 0.5; animation: cumple-late 1s ease-in-out infinite; }
+.cumple-ticket-letra { margin: 0; font-size: 0.78rem; color: #555; }
+.cumple-pop-nota { margin: 0.2rem 0 0.4rem; font-size: 0.78rem; color: #666; }
+.cumple-pop-torta-hora { position: relative; z-index: 1; margin: 0.55rem 0 0.9rem; font-size: 0.88rem; font-weight: 700; }
+.cumple-pop-pedir {
+  position: relative; z-index: 1; width: 100%; padding: 0.85rem 1rem; border: 0; border-radius: 14px; cursor: pointer;
+  font: inherit; font-size: 1.05rem; font-weight: 800; color: #fff; background: hsl(var(--buba-cyan-h) 75% 32%);
+  box-shadow: 0 6px 16px hsl(var(--buba-cyan-h) 70% 30% / 0.35);
+}
+.cumple-pop-pedir:hover { filter: brightness(1.08); }
+.cumple-pop-sin-compra { position: relative; z-index: 1; margin-top: 0.6rem; border: 0; background: none; font: inherit; font-size: 0.82rem; color: hsl(var(--buba-cyan-h) 70% 26%); text-decoration: underline; cursor: pointer; padding: 0.3rem; }
+.cumple-pop-ok { margin: 0.6rem 0 0; font-size: 0.85rem; font-weight: 700; color: #1b7f4b; }
+
+.cumple-confeti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.cumple-confeti span { position: absolute; top: -12px; height: 12px; border-radius: 2px; opacity: 0; animation-name: cumple-cae; animation-timing-function: cubic-bezier(.3,.6,.6,1); animation-fill-mode: forwards; }
+
+[data-theme="dark"] .cumple-pop { background: #14272b; color: #f1fbfc; }
+[data-theme="dark"] .cumple-pop h2 { color: #fff; }
+[data-theme="dark"] .cumple-pop-antetitulo { color: hsl(var(--buba-cyan-h) 80% 70%); }
+[data-theme="dark"] .cumple-pop-x { background: rgba(255,255,255,0.1); }
+[data-theme="dark"] .cumple-ticket { background: hsl(var(--buba-pink-h) 30% 18%); border-color: hsl(var(--buba-pink-h) 50% 55%); }
+[data-theme="dark"] .cumple-ticket-izq { border-right-color: hsl(var(--buba-pink-h) 50% 55%); }
+[data-theme="dark"] .cumple-ticket-etiqueta, [data-theme="dark"] .cumple-ticket-numero { color: hsl(var(--buba-pink-h) 80% 82%); }
+[data-theme="dark"] .cumple-ticket-letra, [data-theme="dark"] .cumple-pop-nota { color: #c7d6d8; }
+[data-theme="dark"] .cumple-pop-pedir { background: var(--buba-cyan); color: #052a2f; }
+[data-theme="dark"] .cumple-pop-sin-compra { color: hsl(var(--buba-cyan-h) 80% 72%); }
+[data-theme="dark"] .cumple-pop-ok { color: #6fe0a5; }
+
+/* Pantalla "¡Pedido enviado!": el número del sorteo, con un rebote. */
+.cumple-enviado { margin: 0.9rem 0; padding: 0.8rem 1rem; border-radius: 16px; background: hsl(var(--buba-pink-h) 80% 96%); border: 2px dashed hsl(var(--buba-pink-h) 60% 70%); animation: cumple-ticket 0.7s cubic-bezier(.2,1.3,.4,1) 0.2s both; }
+.cumple-enviado p { margin: 0; }
+.cumple-enviado-titulo { font-weight: 800; font-size: 0.92rem; }
+.cumple-enviado-numero { font-size: 2.2rem; font-weight: 900; color: hsl(var(--buba-pink-h) 55% 32%); font-variant-numeric: tabular-nums; animation: cumple-numero 0.6s cubic-bezier(.2,1.4,.4,1) 0.6s both; }
+.cumple-enviado-numero span { font-size: 1.15rem; letter-spacing: 0.06em; }
+.cumple-enviado-letra { font-size: 0.78rem; color: #555; }
+[data-theme="dark"] .cumple-enviado { background: hsl(var(--buba-pink-h) 30% 18%); border-color: hsl(var(--buba-pink-h) 50% 55%); }
+[data-theme="dark"] .cumple-enviado-numero { color: hsl(var(--buba-pink-h) 80% 82%); }
+[data-theme="dark"] .cumple-enviado-letra { color: #c7d6d8; }
+
+/* Carrito: cuando entra (o cambia) el descuento del cumple, la fila brilla una vez. */
+.cumple-brillo { position: relative; border-radius: 8px; animation: cumple-fila 1.2s ease both; }
+.cumple-brillo::after { content: '✨'; position: absolute; right: -0.2rem; top: -0.6rem; font-size: 0.9rem; animation: cumple-chispa 1.2s ease both; pointer-events: none; }
+
+@keyframes cumple-fondo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cumple-emerge { 0% { opacity: 0; transform: translateY(40px) scale(0.6) rotate(-4deg); } 60% { opacity: 1; transform: translateY(-6px) scale(1.04) rotate(1deg); } 100% { transform: none; } }
+@keyframes cumple-torta { from { transform: scale(0) rotate(-30deg); } to { transform: none; } }
+@keyframes cumple-ticket { from { opacity: 0; transform: translateY(16px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes cumple-numero { 0% { opacity: 0; transform: scale(0.3); } 70% { opacity: 1; transform: scale(1.18); } 100% { transform: none; } }
+@keyframes cumple-late { 50% { opacity: 0.25; } }
+@keyframes cumple-cae { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(560px) rotate(540deg); } }
+@keyframes cumple-fila { 0% { background: hsl(var(--buba-amber-h) 100% 67% / 0.55); transform: scale(1.04); } 100% { background: transparent; transform: none; } }
+@keyframes cumple-chispa { 0% { opacity: 0; transform: scale(0.2); } 40% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: translateY(-8px) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cumple-banner-cumple, .cumple-banner-cumple::after, .cumple-banner-cumple .cumple-banner-icono,
+  .cumple-pop, .cumple-pop-fondo, .cumple-pop-torta, .cumple-ticket, .cumple-ticket-numero,
+  .cumple-enviado, .cumple-enviado-numero, .cumple-brillo, .cumple-brillo::after { animation: none !important; }
+  .cumple-banner-cumple::after { display: none; }
+  .cumple-confeti { display: none; }
+}
+@media (max-width: 380px) {
+  .cumple-pop { padding: 1.2rem 1rem 1rem; }
+  .cumple-pop h2 { font-size: 1.45rem; }
+  .cumple-pop-50 strong { font-size: 2.2rem; }
+  .cumple-ticket-numero { font-size: 1.7rem; }
 }

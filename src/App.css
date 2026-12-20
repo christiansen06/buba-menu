@@ -5598,19 +5598,16 @@ button.cumple-banner { width: 100%; border: 0; border-bottom: 2px solid hsl(var(
 
 /* El cupón como ticket: dos partes con un corte punteado y muescas. */
 .cumple-ticket {
-  position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto; text-align: left;
+  position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; padding: 0.75rem 1rem 0.85rem;
   border-radius: 14px; background: hsl(var(--buba-pink-h) 80% 96%); border: 2px dashed hsl(var(--buba-pink-h) 60% 70%);
   margin-bottom: 0.4rem; animation: cumple-ticket 0.7s cubic-bezier(.2,1.3,.4,1) 0.45s both;
 }
-.cumple-ticket-izq { padding: 0.7rem 0.85rem; border-right: 2px dashed hsl(var(--buba-pink-h) 60% 70%); }
-.cumple-ticket-der { padding: 0.6rem 0.75rem; max-width: 7.5rem; display: grid; align-content: center; justify-items: center; text-align: center; gap: 0.2rem; font-size: 0.76rem; line-height: 1.25; }
-.cumple-ticket-der span { font-size: 1.5rem; }
-.cumple-ticket-der p { margin: 0; }
+.cumple-ticket-icono { position: absolute; top: 0.45rem; right: 0.6rem; font-size: 1.3rem; transform: rotate(12deg); }
 .cumple-ticket-etiqueta { margin: 0; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: hsl(var(--buba-pink-h) 50% 40%); }
-.cumple-ticket-numero { margin: 0.05rem 0; font-size: 2rem; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: hsl(var(--buba-pink-h) 55% 32%); animation: cumple-numero 0.6s cubic-bezier(.2,1.4,.4,1) 0.8s both; }
+.cumple-ticket-numero { margin: 0.05rem 0 0.1rem; font-size: 2.6rem; line-height: 1.05; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: hsl(var(--buba-pink-h) 55% 32%); animation: cumple-numero 0.6s cubic-bezier(.2,1.4,.4,1) 0.8s both; }
 .cumple-ticket-numero span { font-size: 1.1rem; font-weight: 800; letter-spacing: 0.06em; }
 .cumple-ticket-numero.cargando { opacity: 0.5; animation: cumple-late 1s ease-in-out infinite; }
-.cumple-ticket-letra { margin: 0; font-size: 0.78rem; color: #555; }
+.cumple-ticket-letra { margin: 0; font-size: 0.86rem; line-height: 1.35; color: #444; max-width: 30ch; }
 .cumple-pop-nota { margin: 0.2rem 0 0.4rem; font-size: 0.78rem; color: #666; }
 .cumple-pop-torta-hora { position: relative; z-index: 1; margin: 0.55rem 0 0.9rem; font-size: 0.88rem; font-weight: 700; }
 .cumple-pop-pedir {
@@ -5630,7 +5627,6 @@ button.cumple-banner { width: 100%; border: 0; border-bottom: 2px solid hsl(var(
 [data-theme="dark"] .cumple-pop-antetitulo { color: hsl(var(--buba-cyan-h) 80% 70%); }
 [data-theme="dark"] .cumple-pop-x { background: rgba(255,255,255,0.1); }
 [data-theme="dark"] .cumple-ticket { background: hsl(var(--buba-pink-h) 30% 18%); border-color: hsl(var(--buba-pink-h) 50% 55%); }
-[data-theme="dark"] .cumple-ticket-izq { border-right-color: hsl(var(--buba-pink-h) 50% 55%); }
 [data-theme="dark"] .cumple-ticket-etiqueta, [data-theme="dark"] .cumple-ticket-numero { color: hsl(var(--buba-pink-h) 80% 82%); }
 [data-theme="dark"] .cumple-ticket-letra, [data-theme="dark"] .cumple-pop-nota { color: #c7d6d8; }
 [data-theme="dark"] .cumple-pop-pedir { background: var(--buba-cyan); color: #052a2f; }
@@ -5640,9 +5636,11 @@ button.cumple-banner { width: 100%; border: 0; border-bottom: 2px solid hsl(var(
 /* Pantalla "¡Pedido enviado!": el número del sorteo, con un rebote. */
 .cumple-enviado { margin: 0.9rem 0; padding: 0.8rem 1rem; border-radius: 16px; background: hsl(var(--buba-pink-h) 80% 96%); border: 2px dashed hsl(var(--buba-pink-h) 60% 70%); animation: cumple-ticket 0.7s cubic-bezier(.2,1.3,.4,1) 0.2s both; }
 .cumple-enviado p { margin: 0; }
-.cumple-enviado-titulo { font-weight: 800; font-size: 0.92rem; }
-.cumple-enviado-numero { font-size: 2.2rem; font-weight: 900; color: hsl(var(--buba-pink-h) 55% 32%); font-variant-numeric: tabular-nums; animation: cumple-numero 0.6s cubic-bezier(.2,1.4,.4,1) 0.6s both; }
-.cumple-enviado-numero span { font-size: 1.15rem; letter-spacing: 0.06em; }
+.cumple-enviado-titulo { font-weight: 800; font-size: 0.95rem; }
+.cart-confirm .cumple-enviado-numero, .cumple-enviado-numero { font-size: 2.4rem; line-height: 1.1; max-width: none; font-weight: 900; color: hsl(var(--buba-pink-h) 55% 32%); font-variant-numeric: tabular-nums; animation: cumple-numero 0.6s cubic-bezier(.2,1.4,.4,1) 0.6s both; }
+.cumple-enviado-numero span { font-size: 1.1rem; letter-spacing: 0.06em; }
+.cart-confirm .cumple-enviado-titulo { font-size: 0.95rem; font-weight: 800; color: inherit; max-width: none; }
+.cart-confirm .cumple-enviado-letra { max-width: none; }
 .cumple-enviado-letra { font-size: 0.78rem; color: #555; }
 [data-theme="dark"] .cumple-enviado { background: hsl(var(--buba-pink-h) 30% 18%); border-color: hsl(var(--buba-pink-h) 50% 55%); }
 [data-theme="dark"] .cumple-enviado-numero { color: hsl(var(--buba-pink-h) 80% 82%); }
@@ -5776,3 +5774,7 @@ button.cumple-banner { width: 100%; border: 0; border-bottom: 2px solid hsl(var(
 @media (prefers-reduced-motion: reduce) {
   .cumple-gorrito, .cumple-cinta { animation: none; }
 }
+
+/* El anuncio aterriza en el cartel: el cartel late una vez. */
+.cumple-banner-llega { animation: cumple-llega 0.8s cubic-bezier(.2,1.4,.4,1) both !important; }
+@keyframes cumple-llega { 0% { transform: scale(1); filter: brightness(1); } 35% { transform: scale(1.04); filter: brightness(1.15); } 100% { transform: none; filter: none; } }

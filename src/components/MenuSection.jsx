@@ -200,7 +200,7 @@ function EdicionCumple() {
                 <div className="cumple-tarjeta">
                     <span className="cumple-tarjeta-icono" aria-hidden="true">🎟️</span>
                     <span>Sorteo de una merienda</span>
-                    <small>{HORA_SORTEO}{cupon?.numero && cupon.abierto !== false ? ` · tu cupón #${cupon.numero} · ${cupon.codigo}` : ''}</small>
+                    <small>{HORA_SORTEO}{cupon?.numero && cupon.abierto !== false ? ` · tu número: #${cupon.numero} · ${cupon.codigo}` : ''}</small>
                 </div>
                 <div className="cumple-tarjeta">
                     <span className="cumple-tarjeta-icono" aria-hidden="true">🍰</span>
@@ -208,7 +208,7 @@ function EdicionCumple() {
                     <small>{HORA_TORTA} en el local</small>
                 </div>
             </div>
-            <button type="button" className="cumple-ver-cupon" onClick={() => window.dispatchEvent(new Event(ABRIR_CUMPLE))}>Ver mi cupón</button>
+            <button type="button" className="cumple-ver-cupon" onClick={() => window.dispatchEvent(new Event(ABRIR_CUMPLE))}>Ver mi número</button>
         </section>
     );
 }

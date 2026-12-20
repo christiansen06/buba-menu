@@ -146,8 +146,8 @@ export function buildOrderMessage({ items, total, name, note, hasConsultarItems,
     if (cuponCumple?.numero) {
         L.push('');
         L.push(cuponCumple.abierto === false
-            ? `🎟️ *Cupón cumple:* #${cuponCumple.numero} · ${cuponCumple.codigo}`
-            : `🎟️ *Cupón cumple:* #${cuponCumple.numero} · ${cuponCumple.codigo} — participa del sorteo de las 19 h`);
+            ? `🎟️ *Número del cumple:* #${cuponCumple.numero} · ${cuponCumple.codigo}`
+            : `🎟️ *Número para el sorteo de las 19 h:* #${cuponCumple.numero} · ${cuponCumple.codigo}`);
     }
 
     if (note && note.trim()) {

@@ -30,14 +30,14 @@ function CumpleBanner() {
     }
     return (
         <button type="button" className="cumple-banner cumple-banner-cumple" onClick={() => window.dispatchEvent(new Event(ABRIR_CUMPLE))}
-            aria-label="¡BüBa cumple 2 años! Ver la promo y tu cupón">
+            aria-label="¡BüBa cumple 2 años! Ver la promo y tu número para el sorteo">
             <span className="cumple-banner-icono" aria-hidden="true">🎉</span>
             <p>
                 <strong>¡BüBa cumple 2 años!</strong>
                 <span className="cumple-banner-largo"> · 50% en la segunda unidad pidiendo desde acá · Sorteo {HORA_SORTEO} · Torta gratis {HORA_TORTA}</span>
                 <span className="cumple-banner-corto">2da al 50% · Sorteo {HORA_SORTEO} · Torta gratis {HORA_TORTA}</span>
             </p>
-            <span className="cumple-banner-ver" aria-hidden="true">Ver cupón ›</span>
+            <span className="cumple-banner-ver" aria-hidden="true">Ver mi número ›</span>
         </button>
     );
 }

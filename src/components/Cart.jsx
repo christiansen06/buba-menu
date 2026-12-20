@@ -353,9 +353,9 @@ function Cart() {
                                 </p>
                                 {conCupon && conCupon.abierto !== false && (
                                     <div className="cumple-enviado" role="status">
-                                        <p className="cumple-enviado-titulo">🎟️ Participás del sorteo de las {HORA_SORTEO}</p>
+                                        <p className="cumple-enviado-titulo">🎟️ Este es tu número para el sorteo de las {HORA_SORTEO}</p>
                                         <p className="cumple-enviado-numero">#{conCupon.numero}<span> · {conCupon.codigo}</span></p>
-                                        <p className="cumple-enviado-letra">Guardá este número: si sale, mostrás esta pantalla en el local.</p>
+                                        <p className="cumple-enviado-letra">Guardalo: si sale, mostrá esta pantalla en el local.</p>
                                     </div>
                                 )}
                                 {/* Respaldo para quien sí vuelve al menú: los datos ya los vio

@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../utils/supabase.js';
 import { esPruebaCumple, HORA_SORTEO } from '../utils/promoCumple.js';
 import { formatPrice } from '../utils/format.js';
+import { prepararSonido, tic, fanfarria } from '../utils/sonidoSorteo.js';
 
 const COMO = { pedido: 'con pedido', whatsapp: 'por WhatsApp', tablet: 'a mano' };
 const ERRORES = {
@@ -88,6 +89,7 @@ function Sorteo({ numeros, onCerrar, onCambio }) {
         const inicio = Date.now();
         while (!sinMovimiento && vivo.current && Date.now() - inicio < 3200) {
             setVisible(pool[Math.floor(Math.random() * pool.length)]);
+            tic();
             await new Promise((r) => setTimeout(r, espera));
             espera = Math.min(320, espera * 1.12);
         }
@@ -95,6 +97,7 @@ function Sorteo({ numeros, onCerrar, onCambio }) {
             const g = await resultado;
             if (!vivo.current) return;
             setVisible(g.numero); setGanador(g); setFase('ganador');
+            fanfarria();
         } catch (e) {
             if (!vivo.current) return;
             setError(e.message); setFase('error');
@@ -114,7 +117,7 @@ function Sorteo({ numeros, onCerrar, onCambio }) {
         try {
             await datos.resultado(ganador.id, r);
             onCambio();
-            if (r === 'no_estaba') { setOcupado(false); girar(); } else onCerrar();
+            if (r === 'no_estaba') { setOcupado(false); prepararSonido(); girar(); } else onCerrar();
         } catch (e) { setError(e.message); setOcupado(false); }
     };
 
@@ -131,10 +134,10 @@ function Sorteo({ numeros, onCerrar, onCambio }) {
                         <p className="sorteo-sub">
                             {ganador.como === 'pedido' && ganador.pedido
                                 ? `Pidió a las ${ganador.pedido.hora} · ${formatPrice(ganador.pedido.total)} · ${ganador.pedido.items}`
-                                : ganador.como === 'whatsapp' ? 'Participó por WhatsApp: buscalo en el chat con su cupón.'
+                                : ganador.como === 'whatsapp' ? 'Participó por WhatsApp: buscalo en el chat por su número.'
                                     : ganador.como === 'tablet' ? 'Número dado en el local.' : ''}
                         </p>
-                        <p className="sorteo-ayuda">Que muestre su cupón con el número y el código.</p>
+                        <p className="sorteo-ayuda">Que muestre en su celular el número y el código.</p>
                         <div className="sorteo-acciones">
                             <button type="button" className="sorteo-btn sorteo-btn-si" onClick={() => marcar('retiro')} disabled={ocupado}>🎉 Retiró el premio</button>
                             <button type="button" className="sorteo-btn" onClick={() => marcar('no_estaba')} disabled={ocupado}>No está · sortear de nuevo</button>
@@ -189,7 +192,7 @@ export default function CumpleTablet() {
                             {r.por_como && Object.keys(r.por_como).length > 0 && <span> · {Object.entries(r.por_como).map(([k, n]) => `${n} ${COMO[k] || k}`).join(' · ')}</span>}</> : 'Cargando…'}
                     </p>
                 </div>
-                <button type="button" className="cumple-tablet-sortear" onClick={() => setSorteando(true)} disabled={!r || !r.participan || Boolean(pendiente)}>🎉 Sortear</button>
+                <button type="button" className="cumple-tablet-sortear" onClick={() => { prepararSonido(); setSorteando(true); }} disabled={!r || !r.participan || Boolean(pendiente)}>🎉 Sortear</button>
             </div>
 
             {pendiente && (

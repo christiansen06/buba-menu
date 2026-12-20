@@ -47,10 +47,42 @@ function CumplePopup() {
     const [canjeado, setCanjeado] = useState(false);
     const cupon = useCuponCumple();
     const botonRef = useRef(null);
+    const cajaRef = useRef(null);
+    const fondoRef = useRef(null);
+    const cerrando = useRef(false);
 
+    /**
+     * Al cerrar, el anuncio se achica y vuela hasta el cartel de arriba: así
+     * queda claro que ahí se vuelve a abrir. Sin movimiento si el celular lo pide.
+     */
     const cerrar = useCallback(() => {
-        setAbierto(false);
+        const fin = () => {
+            cerrando.current = false;
+            setAbierto(false);
+        };
+        if (cerrando.current) return;
         try { sessionStorage.setItem(VISTO, '1'); } catch { /* sin storage */ }
+        const caja = cajaRef.current;
+        const cartel = document.querySelector('.cumple-banner');
+        const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (!caja || !cartel || quieto || typeof caja.animate !== 'function') { fin(); return; }
+        cerrando.current = true;
+        const a = caja.getBoundingClientRect();
+        const b = cartel.getBoundingClientRect();
+        const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+        const dy = (Math.max(b.top, 0) + b.height / 2) - (a.top + a.height / 2);
+        const sx = Math.max(0.1, b.width / a.width);
+        const sy = Math.max(0.05, b.height / a.height);
+        caja.animate(
+            [{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 0.15 }],
+            { duration: 560, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' },
+        );
+        fondoRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, fill: 'forwards' });
+        setTimeout(() => {
+            fin();
+            cartel.classList.add('cumple-banner-llega');
+            setTimeout(() => cartel.classList.remove('cumple-banner-llega'), 900);
+        }, 540);
     }, []);
 
     useEffect(() => {
@@ -73,8 +105,8 @@ function CumplePopup() {
     const participa = canjeado || cupon?.participa;
 
     return (
-        <div className="cumple-pop-fondo" onClick={cerrar}>
-            <div className="cumple-pop" role="dialog" aria-modal="true" aria-labelledby="cumple-pop-titulo" onClick={(e) => e.stopPropagation()}>
+        <div className="cumple-pop-fondo" onClick={cerrar} ref={fondoRef}>
+            <div className="cumple-pop" ref={cajaRef} role="dialog" aria-modal="true" aria-labelledby="cumple-pop-titulo" onClick={(e) => e.stopPropagation()}>
                 <Confeti />
                 <button type="button" className="cumple-pop-x" onClick={cerrar} aria-label="Cerrar">✕</button>
                 <div className="cumple-pop-cabeza">
@@ -89,19 +121,14 @@ function CumplePopup() {
 
                 {sorteoAbierto && (
                     <div className="cumple-ticket">
-                        <div className="cumple-ticket-izq">
-                            <p className="cumple-ticket-etiqueta">Tu cupón</p>
-                            {cupon ? (
-                                <p className="cumple-ticket-numero">#{cupon.numero}<span> · {cupon.codigo}</span></p>
-                            ) : (
-                                <p className="cumple-ticket-numero cargando">#···</p>
-                            )}
-                            <p className="cumple-ticket-letra">Ya está cargado: viaja con tu pedido.</p>
-                        </div>
-                        <div className="cumple-ticket-der">
-                            <span aria-hidden="true">🎟️</span>
-                            <p>Sorteo de una merienda a las <strong>{HORA_SORTEO}</strong></p>
-                        </div>
+                        <span className="cumple-ticket-icono" aria-hidden="true">🎟️</span>
+                        <p className="cumple-ticket-etiqueta">Este es tu número</p>
+                        {cupon ? (
+                            <p className="cumple-ticket-numero">#{cupon.numero}<span> · {cupon.codigo}</span></p>
+                        ) : (
+                            <p className="cumple-ticket-numero cargando">#···</p>
+                        )}
+                        <p className="cumple-ticket-letra">para participar del sorteo de una merienda a las <strong>{HORA_SORTEO}</strong>. Ya está cargado en tu carrito: participás con tu pedido.</p>
                     </div>
                 )}
                 {sorteoAbierto && !cupon && <p className="cumple-pop-nota">Si tu número no aparece, pedíselo al equipo en el local.</p>}

@@ -89,7 +89,7 @@ export function marcarParticipa() {
 
 /** Texto del canje por WhatsApp (sin compra). */
 export function mensajeCanje(c) {
-    return `🎟️ ¡Hola BüBa! Quiero participar del sorteo de las ${HORA_SORTEO} por el cumple con mi cupón *#${c.numero} · ${c.codigo}*`;
+    return `🎟️ ¡Hola BüBa! Quiero participar del sorteo de las ${HORA_SORTEO} por el cumple. Mi número es *#${c.numero} · ${c.codigo}*`;
 }
 
 /**

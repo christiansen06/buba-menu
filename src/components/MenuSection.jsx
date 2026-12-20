@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { menuCategories, getFeaturedProducts, parsePrice, edicionEspecial } from '../data/menu';
+import { etapaCumple, HORA_SORTEO, HORA_TORTA } from '../utils/promoCumple.js';
+import { useCuponCumple } from '../utils/cuponCumple.js';
+import { ABRIR_CUMPLE } from './CumplePopup.jsx';
 import { useCart } from '../context/CartContext';
 import IceCreamBuilder from './IceCreamBuilder';
 import MedialunasSelector from './MedialunasSelector';
@@ -171,6 +174,45 @@ function EdicionEspecial() {
     );
 }
 
+/**
+ * Edición especial del cumple (parte 61), sólo el 21/12: misma sección y
+ * mismas clases que las otras ediciones (.edicion-especial, tema "cumple"),
+ * pero en vez de productos cuenta la promo, el sorteo y la torta. Se prende
+ * por fecha, no desde el panel de stock.
+ */
+function EdicionCumple() {
+    const cupon = useCuponCumple();
+    return (
+        <section className="edicion-especial edicion-cumple" id="cumple">
+            <div className="edicion-header">
+                <span className="edicion-icono" aria-hidden="true">🎂</span>
+                <div>
+                    <h3>BüBa cumple 2 años</h3>
+                    <p>Hoy, pidiendo desde acá</p>
+                </div>
+            </div>
+            <div className="cumple-tarjetas">
+                <div className="cumple-tarjeta cumple-tarjeta-promo">
+                    <strong>50%</strong>
+                    <span>en la 2da unidad</span>
+                    <small>Toda la carta · de 9 a 21 h</small>
+                </div>
+                <div className="cumple-tarjeta">
+                    <span className="cumple-tarjeta-icono" aria-hidden="true">🎟️</span>
+                    <span>Sorteo de una merienda</span>
+                    <small>{HORA_SORTEO}{cupon?.numero && cupon.abierto !== false ? ` · tu cupón #${cupon.numero} · ${cupon.codigo}` : ''}</small>
+                </div>
+                <div className="cumple-tarjeta">
+                    <span className="cumple-tarjeta-icono" aria-hidden="true">🍰</span>
+                    <span>Corte de torta gratis</span>
+                    <small>{HORA_TORTA} en el local</small>
+                </div>
+            </div>
+            <button type="button" className="cumple-ver-cupon" onClick={() => window.dispatchEvent(new Event(ABRIR_CUMPLE))}>Ver mi cupón</button>
+        </section>
+    );
+}
+
 function MenuSection() {
     const featuredProducts = getFeaturedProducts();
     const { edicionVisible } = useDisponibilidad();
@@ -202,6 +244,7 @@ function MenuSection() {
                 <h2>Elegidos de la casa</h2>
             </div>
 
+            {etapaCumple() === 'cumple' && <EdicionCumple />}
             {edicionVisible && <EdicionEspecial />}
 
             {featuredProducts.length > 0 && (

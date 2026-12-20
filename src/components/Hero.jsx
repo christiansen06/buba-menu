@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import logo from '../assets/logo-buba.webp';
+import { etapaCumple } from '../utils/promoCumple.js';
 import tiger from '../assets/tigre-buba.webp';
 import { menuCategories } from '../data/menu';
 import EstadoLocal from './EstadoLocal';
@@ -59,6 +60,7 @@ function Hero() {
                     >
                         <img src={logo} alt="BüBa" className="hero-logo-img" draggable="false" />
                     </div>
+                    {etapaCumple() === 'cumple' && <GorritoCumple />}
                 </div>
 
                 <div className="hero-content">
@@ -105,3 +107,27 @@ function Hero() {
 }
 
 export default Hero;
+/**
+ * Cumple de BüBa (parte 61), sólo el 21/12: gorrito de fiesta sobre el logo
+ * y una cinta "2 años". Dibujado acá (SVG), sin imágenes extra.
+ */
+function GorritoCumple() {
+    return (
+        <>
+            <svg className="cumple-gorrito" viewBox="0 0 64 80" aria-hidden="true">
+                <defs>
+                    <clipPath id="gorrito-cono"><path d="M32 6 L58 72 L6 72 Z" /></clipPath>
+                </defs>
+                <path d="M32 6 L58 72 L6 72 Z" fill="#23DFF1" />
+                <g clipPath="url(#gorrito-cono)" fill="#EE7AE0">
+                    <rect x="-10" y="22" width="90" height="8" transform="rotate(-18 32 26)" />
+                    <rect x="-10" y="42" width="90" height="8" transform="rotate(-18 32 46)" />
+                    <rect x="-10" y="62" width="90" height="8" transform="rotate(-18 32 66)" />
+                </g>
+                <path d="M4 72 Q32 80 60 72 L60 76 Q32 84 4 76 Z" fill="#BBC1FF" />
+                <circle cx="32" cy="6" r="6" fill="#FFC857" />
+            </svg>
+            <span className="cumple-cinta" aria-hidden="true">🎉 2 años</span>
+        </>
+    );
+}

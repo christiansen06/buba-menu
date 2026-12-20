@@ -18,6 +18,22 @@ export const HORARIOS = [
     { dias: [0, 6], abre: '10:00', cierra: '20:00', label: 'Sábados y domingos' },
 ];
 
+// Días con otro horario (fecha de Argentina → horario de ese día). Pisan a HORARIOS.
+// El cumple de BüBa (21/12/2026) abre de 9 a 21: el sorteo es a las 19 y la promo
+// sigue hasta las 21 (un lunes normal cierra a las 19).
+export const DIAS_ESPECIALES = {
+    '2026-12-21': { abre: '09:00', cierra: '21:00', label: 'Cumple de BüBa' },
+};
+
+/** Fecha 'AAAA-MM-DD' en Argentina. */
+function fechaEnArgentina(date) {
+    try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+    } catch {
+        return null;
+    }
+}
+
 const DIAS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const WEEKDAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
@@ -50,7 +66,7 @@ function ahoraEnArgentina(date = new Date()) {
     }
 }
 
-const tramoDe = (dia) => HORARIOS.find((h) => h.dias.includes(dia)) || null;
+const tramoDe = (dia, fecha) => (fecha && DIAS_ESPECIALES[fecha]) || HORARIOS.find((h) => h.dias.includes(dia)) || null;
 
 /**
  * Estado del local ahora mismo.
@@ -58,7 +74,7 @@ const tramoDe = (dia) => HORARIOS.find((h) => h.dias.includes(dia)) || null;
  */
 export function getEstadoLocal(date = new Date()) {
     const { dia, minutos } = ahoraEnArgentina(date);
-    const hoy = tramoDe(dia);
+    const hoy = tramoDe(dia, fechaEnArgentina(date));
 
     if (hoy) {
         const abre = aMinutos(hoy.abre);
@@ -82,7 +98,7 @@ export function getEstadoLocal(date = new Date()) {
     // Ya cerró (o hoy no abre): buscamos el próximo día con horario
     for (let i = 1; i <= 7; i++) {
         const d = (dia + i) % 7;
-        const tramo = tramoDe(d);
+        const tramo = tramoDe(d, fechaEnArgentina(new Date(date.getTime() + i * 86400000)));
         if (tramo) {
             return {
                 abierto: false,

@@ -26,6 +26,7 @@ const ERRORES = {
     cerrado: 'El sorteo ya se hizo: no se pueden dar más números.',
     no_es_hoy: 'El sorteo es sólo el día del cumple.',
     sin_permiso: 'Esta cuenta no puede sortear.',
+    no_pendiente: 'Ese sorteo ya estaba cerrado.',
 };
 
 // ---------- datos (de verdad o de prueba) ----------
@@ -62,6 +63,11 @@ const datos = {
         const s = prueba.sorteos.find((x) => x.id === id); if (s) s.resultado = resultado;
         return Promise.resolve({ ok: true });
     },
+    anular: (id) => {
+        if (!esPruebaCumple()) return rpc('cumple_anular_sorteo', { p_id: id });
+        prueba.sorteos = prueba.sorteos.filter((x) => !(x.id === id && x.resultado === 'pendiente'));
+        return Promise.resolve({ ok: true });
+    },
     darNumero: () => {
         if (!esPruebaCumple()) return rpc('cumple_dar_numero');
         const numero = Math.max(...prueba.numeros) + 1; prueba.numeros.push(numero);
@@ -71,8 +77,9 @@ const datos = {
 
 // ---------- el sorteo en pantalla ----------
 
-function Sorteo({ numeros, onCerrar, onCambio }) {
-    const [fase, setFase] = useState('girando');     // girando | ganador | error
+function Sorteo({ numeros, primero, onCerrar, onCambio }) {
+    // Primero se confirma: hasta tocar "Sí, sortear" no se registra nada.
+    const [fase, setFase] = useState('confirmar');   // confirmar | girando | ganador | error
     const [visible, setVisible] = useState(numeros[0] ?? 0);
     const [ganador, setGanador] = useState(null);
     const [error, setError] = useState('');
@@ -105,12 +112,17 @@ function Sorteo({ numeros, onCerrar, onCambio }) {
         onCambio();
     }, [numeros, onCambio]);
 
-    // Arranca a girar apenas se abre (en el próximo tick, fuera del render).
     useEffect(() => {
         vivo.current = true;
-        const t = setTimeout(girar, 0);
-        return () => { vivo.current = false; clearTimeout(t); };
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+        return () => { vivo.current = false; };
+    }, []);
+
+    // Se tocó "Sortear" sin querer: se borra este sorteo (si era el primero,
+    // la participación vuelve a abrirse).
+    const anular = async () => {
+        setOcupado(true);
+        try { await datos.anular(ganador.id); onCambio(); onCerrar(); } catch (e) { setError(e.message); setOcupado(false); }
+    };
 
     const marcar = async (r) => {
         setOcupado(true);
@@ -125,8 +137,18 @@ function Sorteo({ numeros, onCerrar, onCambio }) {
         <div className="sorteo-fondo" role="dialog" aria-modal="true" aria-label="Sorteo del cumple">
             {fase === 'ganador' && <div className="sorteo-confeti" aria-hidden="true">{Array.from({ length: 40 }, (_, i) => <span key={i} style={{ left: `${(i * 23) % 100}%`, animationDelay: `${((i * 37) % 80) / 100}s`, background: ['#23DFF1', '#EE7AE0', '#BBC1FF', '#FFC857', '#fff'][i % 5] }} />)}</div>}
             <div className="sorteo-caja">
+                {(fase === 'confirmar' || fase === 'error') && <button type="button" className="sorteo-cerrar" onClick={onCerrar} aria-label="Cerrar sin sortear">✕</button>}
                 <p className="sorteo-titulo">🎂 Sorteo del cumple · {HORA_SORTEO}</p>
-                <p className={`sorteo-numero ${fase}`} aria-live="polite">#{visible}</p>
+                {fase === 'confirmar' ? (
+                    <>
+                        <p className="sorteo-pregunta">¿Sortear ahora?</p>
+                        <p className="sorteo-sub">Participan {numeros.length} {numeros.length === 1 ? 'número' : 'números'}.{primero ? ' Cuando salga el primero, ya no se suman más participantes.' : ''}</p>
+                        <div className="sorteo-acciones">
+                            <button type="button" className="sorteo-btn sorteo-btn-si" onClick={() => { prepararSonido(); girar(); }}>🎉 Sí, sortear</button>
+                            <button type="button" className="sorteo-btn" onClick={onCerrar}>Cancelar</button>
+                        </div>
+                    </>
+                ) : <p className={`sorteo-numero ${fase}`} aria-live="polite">#{visible}</p>}
                 {fase === 'girando' && <p className="sorteo-sub">Sorteando…</p>}
                 {fase === 'ganador' && ganador && (
                     <>
@@ -142,6 +164,7 @@ function Sorteo({ numeros, onCerrar, onCambio }) {
                             <button type="button" className="sorteo-btn sorteo-btn-si" onClick={() => marcar('retiro')} disabled={ocupado}>🎉 Retiró el premio</button>
                             <button type="button" className="sorteo-btn" onClick={() => marcar('no_estaba')} disabled={ocupado}>No está · sortear de nuevo</button>
                         </div>
+                        <button type="button" className="sorteo-anular" onClick={anular} disabled={ocupado}>Lo toqué sin querer · anular este sorteo</button>
                     </>
                 )}
                 {fase === 'error' && (
@@ -181,6 +204,9 @@ export default function CumpleTablet() {
     const marcarPendiente = async (resultado) => {
         try { await datos.resultado(pendiente.id, resultado); cargar(); } catch (e) { setError(e.message); }
     };
+    const anularPendiente = async () => {
+        try { await datos.anular(pendiente.id); cargar(); } catch (e) { setError(e.message); }
+    };
 
     return (
         <section className="cumple-tablet" aria-label="Cumple de BüBa">
@@ -189,10 +215,11 @@ export default function CumpleTablet() {
                     <p className="cumple-tablet-titulo">🎂 Cumple · sorteo {HORA_SORTEO}</p>
                     <p className="cumple-tablet-dato">
                         {r ? <><strong>{r.participan}</strong> {r.participan === 1 ? 'participa' : 'participan'}
-                            {r.por_como && Object.keys(r.por_como).length > 0 && <span> · {Object.entries(r.por_como).map(([k, n]) => `${n} ${COMO[k] || k}`).join(' · ')}</span>}</> : 'Cargando…'}
+                            {r.por_como && Object.keys(r.por_como).length > 0 && <span> · {Object.entries(r.por_como).map(([k, n]) => `${n} ${COMO[k] || k}`).join(' · ')}</span>}
+                            {r.cancelados > 0 && <span> · {r.cancelados} con pedido cancelado no {r.cancelados === 1 ? 'cuenta' : 'cuentan'}</span>}</> : 'Cargando…'}
                     </p>
                 </div>
-                <button type="button" className="cumple-tablet-sortear" onClick={() => { prepararSonido(); setSorteando(true); }} disabled={!r || !r.participan || Boolean(pendiente)}>🎉 Sortear</button>
+                <button type="button" className="cumple-tablet-sortear" onClick={() => setSorteando(true)} disabled={!r || !r.participan || Boolean(pendiente)}>🎉 Sortear</button>
             </div>
 
             {pendiente && (
@@ -201,6 +228,7 @@ export default function CumpleTablet() {
                     <span className="cumple-tablet-botones">
                         <button type="button" className="panel-btn-sec" onClick={() => marcarPendiente('retiro')}>🎉 Sí, retiró</button>
                         <button type="button" className="panel-btn-sec" onClick={() => marcarPendiente('no_estaba')}>No estaba</button>
+                        <button type="button" className="cumple-tablet-link" onClick={anularPendiente}>Anular (sin querer)</button>
                     </span>
                 </div>
             )}
@@ -231,7 +259,7 @@ export default function CumpleTablet() {
                 </div>
             )}
 
-            {sorteando && <Sorteo numeros={r?.numeros || []} onCerrar={() => { setSorteando(false); cargar(); }} onCambio={cargar} />}
+            {sorteando && <Sorteo numeros={r?.numeros || []} primero={!r?.sorteos?.length} onCerrar={() => { setSorteando(false); cargar(); }} onCambio={cargar} />}
         </section>
     );
 }

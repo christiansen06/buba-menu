@@ -1,4 +1,4 @@
-import { HORARIOS } from '../utils/horarios.js';
+import { HORARIOS, getProximosEspeciales } from '../utils/horarios.js';
 import EstadoLocal from './EstadoLocal';
 
 function LocationSection() {
@@ -17,6 +17,12 @@ function LocationSection() {
                 <ul className="horarios-lista">
                     {HORARIOS.map((h) => (
                         <li key={h.label}>
+                            <span>{h.label}</span>
+                            <strong>{h.abre} a {h.cierra}</strong>
+                        </li>
+                    ))}
+                    {getProximosEspeciales().map((h) => (
+                        <li key={h.fecha}>
                             <span>{h.label}</span>
                             <strong>{h.abre} a {h.cierra}</strong>
                         </li>

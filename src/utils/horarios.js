@@ -13,9 +13,10 @@
 const TZ = 'America/Argentina/Buenos_Aires';
 
 // dias: 0 = domingo, 1 = lunes ... 6 = sábado
+// Horario de verano, desde el 23/12/2026. (Antes: lun a vie 9 a 19, sáb y dom 10 a 20.)
 export const HORARIOS = [
-    { dias: [1, 2, 3, 4, 5], abre: '09:00', cierra: '19:00', label: 'Lunes a viernes' },
-    { dias: [0, 6], abre: '10:00', cierra: '20:00', label: 'Sábados y domingos' },
+    { dias: [1, 2, 3], abre: '10:00', cierra: '20:00', label: 'Lunes a miércoles' },
+    { dias: [4, 5, 6, 0], abre: '10:00', cierra: '21:00', label: 'Jueves a domingo' },
 ];
 
 // Días con otro horario (fecha de Argentina → horario de ese día). Pisan a HORARIOS.
@@ -23,6 +24,8 @@ export const HORARIOS = [
 // sigue hasta las 21 (un lunes normal cierra a las 19).
 export const DIAS_ESPECIALES = {
     '2026-12-21': { abre: '09:00', cierra: '21:00', label: 'Cumple de BüBa' },
+    '2026-12-24': { abre: '09:00', cierra: '18:00', label: 'Nochebuena' },
+    '2026-12-25': { abre: '10:00', cierra: '20:00', label: 'Navidad' },
 };
 
 /** Fecha 'AAAA-MM-DD' en Argentina. */
@@ -32,6 +35,17 @@ function fechaEnArgentina(date) {
     } catch {
         return null;
     }
+}
+
+/** Los días especiales de hoy a 7 días: [{ fecha, label: 'Nochebuena 24/12', abre, cierra }]. */
+export function getProximosEspeciales(date = new Date()) {
+    const hoy = fechaEnArgentina(date);
+    const hasta = fechaEnArgentina(new Date(date.getTime() + 7 * 86400000));
+    if (!hoy || !hasta) return [];
+    return Object.entries(DIAS_ESPECIALES)
+        .filter(([fecha]) => fecha >= hoy && fecha <= hasta)
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([fecha, h]) => ({ ...h, fecha, label: `${h.label} ${fecha.slice(8)}/${fecha.slice(5, 7)}` }));
 }
 
 const DIAS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];

@@ -8,6 +8,8 @@
 --
 -- La cuenta Equipo no toca las tablas: usa las cinco funciones de abajo, sin
 -- PIN. La hora la pone la base. El día de trabajo corta a las 5:00.
+-- No junta historia: lo tildado o borrado hace más de una semana se elimina
+-- solo, cuando el equipo tilda o anota algo. Lo que nadie tildó, queda.
 -- Sólo estructura: las tareas no van en este repositorio.
 -- =============================================
 
@@ -110,6 +112,13 @@ begin
 end;
 $$;
 
+/* Borra lo tildado o borrado hace más de 7 días. Los pendientes sin tildar no se tocan. */
+create function public.checklist_limpiar() returns void
+language sql set search_path to '' as $$
+    delete from public.checklist_hechas where fecha < public.checklist_fecha(now()) - 7;
+    delete from public.checklist_pendientes where public.checklist_fecha(coalesce(borrado_en, hecho_en)) < public.checklist_fecha(now()) - 7;
+$$;
+
 -- ---------- las que usa BüBa Equipo ----------
 
 create function public.checklist_dia(p_lugar text) returns jsonb
@@ -127,6 +136,7 @@ declare err jsonb; hoy date := public.checklist_fecha(now());
 begin
     err := public.checklist_validar(p_lugar, p_tipo, p_empleado_id);
     if err is not null then return err; end if;
+    perform public.checklist_limpiar();
     if p_tipo = 'tarea' then
         perform 1 from public.checklist_tareas
           where id = p_id and lugar = p_lugar and activa and (dias is null or extract(isodow from hoy)::smallint = any (dias));
@@ -173,6 +183,7 @@ begin
     err := public.checklist_validar(p_lugar, 'pendiente', p_empleado_id);
     if err is not null then return err; end if;
     if char_length(limpio) not between 1 and 200 then return jsonb_build_object('ok', false, 'error', 'texto_invalido'); end if;
+    perform public.checklist_limpiar();
     insert into public.checklist_pendientes (lugar, texto, creado_por) values (p_lugar, limpio, p_empleado_id);
     return public.checklist_lista(p_lugar, public.checklist_fecha(now()));
 end;
@@ -193,7 +204,7 @@ begin
 end;
 $$;
 
-revoke all on function public.checklist_fecha(timestamptz), public.checklist_lista(text, date), public.checklist_validar(text, text, bigint)
+revoke all on function public.checklist_fecha(timestamptz), public.checklist_lista(text, date), public.checklist_validar(text, text, bigint), public.checklist_limpiar()
     from public, anon, authenticated;
 revoke all on function public.checklist_dia(text), public.checklist_tildar(text, text, bigint, bigint), public.checklist_destildar(text, text, bigint, bigint),
     public.checklist_agregar_pendiente(text, text, bigint), public.checklist_borrar_pendiente(text, bigint, bigint) from public, anon;
